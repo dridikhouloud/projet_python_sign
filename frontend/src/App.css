@@ -1,0 +1,59 @@
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background-color: #f8f9fa;
+  margin: 0;
+  padding: 0;
+}
+
+.app-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.gesture-container {
+  text-align: center;
+}
+
+h2 {
+  color: #333;
+  margin-bottom: 25px;
+}
+
+.webcam-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.webcam-video {
+  border: 3px solid #007bff;
+  border-radius: 12px;
+  max-width: 100%;
+  height: auto;
+}
+
+.capture-btn {
+  background-color: transparent;
+  color: #007bff;
+  border: 2px solid #007bff;
+  padding: 10px 25px;
+  font-size: 16px;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+}
+
+.capture-btn:hover {
+  background-color: #007bff;
+  color: white;
+}
+
+.gesture-display {
+  font-size: 28px;
+  font-weight: bold;
+  margin-top: 20px;
+  transition: color 0.3s ease;
+}
