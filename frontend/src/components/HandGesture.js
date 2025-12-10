@@ -12,16 +12,22 @@ const labelColors = {
   "07_ok": "#20c997",
   "08_palm_moved": "#6610f2",
   "09_c": "#dc3545",
-  "10_down": "#343a40"
+  "10_down": "#343a40",
+  "unknown": "#6c757d" // couleur pour gestes inconnus
 };
 
 const HandGesture = () => {
   const webcamRef = useRef(null);
   const [gesture, setGesture] = useState("");
   const [color, setColor] = useState("#007bff");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   const captureAndPredict = async () => {
     if (!webcamRef.current) return;
+    setLoading(true);
+    setError("");
+    setGesture("");
 
     const imageSrc = webcamRef.current.getScreenshot();
     const blob = await (await fetch(imageSrc)).blob();
@@ -35,19 +41,25 @@ const HandGesture = () => {
         headers: { "Content-Type": "multipart/form-data" },
       });
 
-      const detectedGesture = response.data.gesture;
-      setGesture(detectedGesture);
+      const detectedGesture = response.data.gesture || "unknown";
+      const conf = response.data.confidence || 1;
+
+      // Affichage du geste avec pourcentage de confiance
+      setGesture(`${detectedGesture} (${Math.round(conf*100)}%)`);
       setColor(labelColors[detectedGesture] || "#007bff");
+
     } catch (err) {
       console.error(err);
-      setGesture("Erreur");
-      setColor("#dc3545");
+      setError("Erreur lors de la prédiction !");
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <div className="gesture-container">
       <h2>Reconnaissance des Gestes de la Main</h2>
+
       <div className="webcam-wrapper">
         <Webcam
           audio={false}
@@ -57,10 +69,17 @@ const HandGesture = () => {
           videoConstraints={{ width: 480, height: 360, facingMode: "user" }}
         />
       </div>
-      <button className="capture-btn" onClick={captureAndPredict}>
-        Capturer & Prédire
+
+      <button 
+        className="capture-btn" 
+        onClick={captureAndPredict} 
+        disabled={loading}
+      >
+        {loading ? "Prédiction en cours..." : "Capturer & Prédire"}
       </button>
+
       {gesture && <div className="gesture-display" style={{ color }}>{gesture}</div>}
+      {error && <div className="error-msg">{error}</div>}
     </div>
   );
 };
